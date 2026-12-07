@@ -311,6 +311,7 @@ import JsIcon from '../components/icons/JsIcon.astro'
   import { parseWrapInput, wrapSelection } from '../lib/wrap-tag'
   import { attachDrawerEscape } from '../lib/snippet-drawer-keybinding'
   import { attachAiWorkshop } from '../lib/ai-workshop-ui'
+  import { CURSOR_WIDTH, defineEditorTheme } from '../lib/editor-theme'
 
   // Monaco を CDN から読み込む。
   loader.config({
@@ -324,6 +325,8 @@ import JsIcon from '../components/icons/JsIcon.astro'
 
   async function init() {
     const monaco = await loader.init()
+
+    const themeName = defineEditorTheme(monaco)
 
     const initial = loadCode()
     let fontSizes: FontSizes = loadFontSizes()
@@ -342,7 +345,9 @@ import JsIcon from '../components/icons/JsIcon.astro'
     const makeEditor = (lang: EditorLang) =>
       monaco.editor.create(document.getElementById(`editor-${lang}`)!, {
         model: models[lang],
-        theme: 'vs-dark',
+        theme: themeName,
+        cursorWidth: CURSOR_WIDTH,
+        matchBrackets: 'always',
         automaticLayout: true,
         fontSize: initialFontSize,
         fontFamily: '"0xProto", ui-monospace, monospace',
