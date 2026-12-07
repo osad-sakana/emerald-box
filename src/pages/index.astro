@@ -305,6 +305,7 @@ import JsIcon from '../components/icons/JsIcon.astro'
   import { PreviewController } from '../lib/preview'
   import { createInstructorController } from '../lib/instructor-mode'
   import { attachHtmlAutoClose } from '../lib/html-auto-close'
+  import { CURSOR_OPTIONS, defineEditorTheme } from '../lib/editor-theme'
   import { createSnippetActions } from '../lib/snippet-actions'
   import { formatEditors } from '../lib/format-editors'
   import { copyText, readText } from '../lib/clipboard'
@@ -324,6 +325,7 @@ import JsIcon from '../components/icons/JsIcon.astro'
 
   async function init() {
     const monaco = await loader.init()
+    const editorThemeName = defineEditorTheme(monaco)
 
     const initial = loadCode()
     let fontSizes: FontSizes = loadFontSizes()
@@ -342,7 +344,8 @@ import JsIcon from '../components/icons/JsIcon.astro'
     const makeEditor = (lang: EditorLang) =>
       monaco.editor.create(document.getElementById(`editor-${lang}`)!, {
         model: models[lang],
-        theme: 'vs-dark',
+        theme: editorThemeName,
+        ...CURSOR_OPTIONS,
         automaticLayout: true,
         fontSize: initialFontSize,
         fontFamily: '"0xProto", ui-monospace, monospace',
