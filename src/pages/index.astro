@@ -344,6 +344,7 @@ import JsIcon from '../components/icons/JsIcon.astro'
   import { CURSOR_WIDTH, defineEditorTheme } from '../lib/editor-theme'
   import { applyResetUrl } from '../lib/reset-url'
   import { downloadAsHtml } from '../lib/export-html'
+  import { attachHtmlLint } from '../lib/html-lint-ui'
 
   // Monaco を CDN から読み込む。
   loader.config({
@@ -398,6 +399,9 @@ import JsIcon from '../components/icons/JsIcon.astro'
 
     // HTML エディタのみ、開始タグの `>` 入力で閉じタグを自動挿入する。
     attachHtmlAutoClose(editors.html, monaco)
+
+    // HTML の不備（閉じ忘れ・重複 id など）を波線で警告する。CSS/JS は Monaco 標準の検査に任せる。
+    attachHtmlLint(models.html, monaco)
 
     const host = document.getElementById('preview-host')!
     let previewOptions: PreviewOptions = loadPreviewOptions()
