@@ -251,6 +251,34 @@ import JsIcon from '../components/icons/JsIcon.astro'
             <span class="text-[10px] text-slate-500">HTML/CSS は自動反映・JS は手動実行</span>
           </div>
           <div id="preview-host" class="min-h-0 flex-1 bg-white"></div>
+          <!-- コンソール出力（折りたたみ）。新しいペインにはしない（PaneKey・保存キー・ガターに波及するため） -->
+          <div class="flex shrink-0 flex-col border-t border-slate-800 bg-slate-950">
+            <div class="flex items-center justify-between bg-slate-900 px-3 py-1">
+              <button
+                id="console-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="console-body"
+                class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-emerald-400"
+              >
+                コンソール
+                <span id="console-count" class="font-normal normal-case tracking-normal text-slate-500">0</span>
+              </button>
+              <button
+                id="console-clear"
+                type="button"
+                class="rounded px-2 py-0.5 text-[10px] text-slate-400 hover:bg-slate-800 hover:text-slate-200 disabled:opacity-40 disabled:hover:bg-transparent"
+              >
+                クリア
+              </button>
+            </div>
+            <div
+              id="console-body"
+              class="hidden max-h-40 min-h-12 overflow-y-auto font-mono text-xs"
+              role="log"
+              aria-live="off"
+            ></div>
+          </div>
         </div>
 
         <!-- 全ペイン非表示時の案内 -->
@@ -303,6 +331,8 @@ import JsIcon from '../components/icons/JsIcon.astro'
     type PreviewOptions,
   } from '../lib/storage'
   import { PreviewController } from '../lib/preview'
+  import { ConsolePanel } from '../lib/console-panel'
+  import { isFromFrame, parseConsoleMessage } from '../lib/console-bridge'
   import { createInstructorController } from '../lib/instructor-mode'
   import { attachHtmlAutoClose } from '../lib/html-auto-close'
   import { createSnippetActions } from '../lib/snippet-actions'
@@ -371,6 +401,22 @@ import JsIcon from '../components/icons/JsIcon.astro'
     const host = document.getElementById('preview-host')!
     let previewOptions: PreviewOptions = loadPreviewOptions()
     const preview = new PreviewController(host, previewOptions)
+
+    // プレビュー内のコンソール出力を下部パネルへ表示する。
+    // iframe は origin が null のため、送信元は「現在の」contentWindow との一致で確認する
+    // （強制終了で iframe が作り直されるので毎回 preview から取得する）。
+    const consolePanel = new ConsolePanel({
+      toggle: document.getElementById('console-toggle') as HTMLButtonElement,
+      count: document.getElementById('console-count')!,
+      clear: document.getElementById('console-clear') as HTMLButtonElement,
+      body: document.getElementById('console-body')!,
+    })
+    preview.setOnReset(() => consolePanel.clear())
+    window.addEventListener('message', (event) => {
+      if (!isFromFrame(event.source, preview.contentWindow)) return
+      const entry = parseConsoleMessage(event.data)
+      if (entry) consolePanel.add(entry)
+    })
 
     // 講師モード: 文字拡大＋基準からの変更行ハイライト（講師の手元マシンでのみ使う想定）。
     const instructor = createInstructorController({ editors, models, monaco, initialFontSizes: fontSizes })

@@ -1,4 +1,5 @@
 // iframe を用いたライブプレビューと、JS強制終了（破棄・再生成）の制御。
+import { CONSOLE_CAPTURE_SCRIPT } from './console-capture-script'
 import { DEFAULT_PREVIEW_OPTIONS, type CodeState, type PreviewOptions } from './storage'
 
 // バージョンを固定する（固定しないと最新版に自動で切り替わり、挙動変化や配信元改ざんの影響を受ける）
@@ -42,6 +43,7 @@ function buildDocument(state: CodeState, includeJs: boolean, options: PreviewOpt
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  ${CONSOLE_CAPTURE_SCRIPT}
   ${tailwindScript}
   ${resetStyle}
   ${guard}
@@ -58,11 +60,22 @@ export class PreviewController {
   private host: HTMLElement
   private frame: HTMLIFrameElement
   private options: PreviewOptions
+  private onReset: (() => void) | null = null
 
   constructor(host: HTMLElement, options: PreviewOptions = DEFAULT_PREVIEW_OPTIONS) {
     this.host = host
     this.options = { ...options }
     this.frame = this.createFrame()
+  }
+
+  // 現在のプレビュー iframe の window。強制終了で iframe が作り直されるため毎回参照すること。
+  get contentWindow(): Window | null {
+    return this.frame.contentWindow
+  }
+
+  // 再描画の直前に呼ばれるコールバックを登録する（コンソール表示の自動クリア用）。
+  setOnReset(callback: (() => void) | null): void {
+    this.onReset = callback
   }
 
   // reset CSS / Tailwind CDN の有効・無効を更新する。反映には renderMarkup 等の再呼び出しが必要。
@@ -83,11 +96,13 @@ export class PreviewController {
 
   // HTML/CSS のみ反映（JSは実行しない）。ライブプレビュー用。
   renderMarkup(state: CodeState): void {
+    this.onReset?.()
     this.frame.srcdoc = buildDocument(state, false, this.options)
   }
 
   // JSを含めて実行する。「▶ JS実行」ボタン用。
   runWithJs(state: CodeState): void {
+    this.onReset?.()
     this.frame.srcdoc = buildDocument(state, true, this.options)
   }
 

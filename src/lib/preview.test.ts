@@ -177,4 +177,30 @@ describe('PreviewController', () => {
       expect(frame.srcdoc).not.toContain(state.javascript)
     })
   })
+  describe('コンソール連携', () => {
+    it('srcdoc の head に計測コードが注入され、ユーザーJSより前に置かれる', () => {
+      controller.runWithJs(state)
+      const frame = host.querySelector('iframe') as HTMLIFrameElement
+      const doc = frame.srcdoc
+      expect(doc).toContain('emerald-box:console')
+      expect(doc.indexOf('emerald-box:console')).toBeLessThan(doc.indexOf('__markerJs'))
+    })
+
+    it('描画のたびに onReset が呼ばれる', () => {
+      let n = 0
+      controller.setOnReset(() => n++)
+      controller.renderMarkup(state)
+      controller.runWithJs(state)
+      controller.forceStop(state)
+      expect(n).toBe(3)
+    })
+
+    it('forceStop 後も現在の iframe の contentWindow を返す', () => {
+      const before = controller.contentWindow
+      controller.forceStop(state)
+      const frame = host.querySelector('iframe') as HTMLIFrameElement
+      expect(controller.contentWindow).toBe(frame.contentWindow)
+      expect(before).not.toBe(controller.contentWindow)
+    })
+  })
 })
