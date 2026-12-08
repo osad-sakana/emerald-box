@@ -30,6 +30,7 @@ const KNOWN_TAGS: ReadonlySet<string> = new Set([
   'section', 'select', 'slot', 'small', 'span', 'strong', 'sub', 'summary', 'sup',
   'svg', 'math', 'table', 'template', 'time', 'u', 'ul', 'var', 'video',
   // 非推奨だが学習者が目にしやすく、ブラウザも描画するもの
+  'ruby', 'rtc', 'noframes', 'nobr', 'dir', 'applet', 'image', 'basefont', 'xmp',
   'center', 'font', 'marquee', 'big', 'strike', 'tt', 'acronym', 'frame', 'frameset',
 ])
 
@@ -55,7 +56,7 @@ export const lintHtml = (source: string): HtmlLintIssue[] => {
   const issues: HtmlLintIssue[] = []
   const stack: OpenEntry[] = []
   const seenIds = new Map<string, number>()
-  let foreignDepth = 0
+  const inForeignNow = () => stack.some((e) => FOREIGN_ROOTS.has(e.name))
   let i = 0
 
   const closeRawText = (name: string, from: number): number => {
@@ -117,9 +118,7 @@ export const lintHtml = (source: string): HtmlLintIssue[] => {
         if (!OPTIONAL_END_TAGS.has(open.name)) {
           issues.push(issue(open.start, open.end, `<${open.name}> が閉じられていません。</${open.name}> を書き忘れていませんか？（</${raw}> の位置で強制的に閉じられます）`))
         }
-        if (FOREIGN_ROOTS.has(open.name)) foreignDepth = Math.max(0, foreignDepth - 1)
       }
-      if (FOREIGN_ROOTS.has(name)) foreignDepth = Math.max(0, foreignDepth - 1)
       stack.length = idx
       continue
     }
@@ -210,13 +209,14 @@ export const lintHtml = (source: string): HtmlLintIssue[] => {
       }
       i = p
 
-      const inForeign = foreignDepth > 0
-      if (!inForeign && !KNOWN_TAGS.has(name) && !name.includes('-') && !name.includes(':')) {
+      const inForeign = inForeignNow()
+      const unknown = !inForeign && !KNOWN_TAGS.has(name) && !name.includes('-') && !name.includes(':')
+      if (unknown) {
         issues.push(issue(lt, nameEnd, `<${raw}> は HTML にないタグです。つづりを確認してください。`))
       }
       if (VOID_ELEMENTS.has(name)) continue
       if (selfClosing) {
-        if (!inForeign && !FOREIGN_ROOTS.has(name)) {
+        if (!inForeign && !FOREIGN_ROOTS.has(name) && !unknown) {
           issues.push(issue(lt, nameEnd, `<${raw} /> のような自己閉じは HTML では無効で、閉じタグを書いたことになりません。</${raw}> を書いてください。`))
         } else {
           continue
@@ -233,7 +233,6 @@ export const lintHtml = (source: string): HtmlLintIssue[] => {
         continue
       }
       stack.push({ name, start: lt, end: nameEnd })
-      if (FOREIGN_ROOTS.has(name)) foreignDepth++
       continue
     }
 

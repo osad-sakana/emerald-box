@@ -14,6 +14,7 @@ describe('lintHtml: 問題なし', () => {
     ['SVG 内の自己閉じと独自名', '<svg><path d="M0 0"/><foo/></svg>'],
     ['属性値に > を含む', '<a title="a>b">x</a>'],
     ['大文字小文字の違い', '<DIV></div>'],
+    ['ruby', '<ruby>漢<rt>かん</rt></ruby>'],
     ['空文字', ''],
   ])('%s', (_n, src) => {
     expect(lintHtml(src)).toEqual([])
@@ -44,6 +45,18 @@ describe('lintHtml: 閉じタグ', () => {
   })
   it('script が閉じられていない', () => {
     expect(msgs('<script>a')[0]).toContain('<script> が閉じられていません')
+  })
+})
+
+describe('lintHtml: 重複報告・状態の持ち越し', () => {
+  it('<dvi /> は 1 件だけ', () => {
+    expect(msgs('<dvi />')).toHaveLength(1)
+  })
+  it('<div /> は自己閉じ警告と閉じ忘れの 2 件', () => {
+    expect(msgs('<div />')).toHaveLength(2)
+  })
+  it('svg を閉じ忘れても、閉じた後の誤りは検出する', () => {
+    expect(msgs('<svg></svg><dvi></dvi>')[0]).toContain('HTML にないタグ')
   })
 })
 
