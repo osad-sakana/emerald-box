@@ -21,7 +21,34 @@ describe('buildUrlWithoutReset', () => {
   })
 })
 
+describe('buildUrlWithoutReset（エンコード・位置）', () => {
+  it('他のクエリを再エンコードしない', () => {
+    expect(buildUrlWithoutReset('https://example.com/?reset=true&note=a%20b')).toBe(
+      'https://example.com/?note=a%20b'
+    )
+  })
+  it('途中・複数の reset を除く', () => {
+    expect(buildUrlWithoutReset('https://example.com/?a=1&reset=true&b=2&reset=true')).toBe(
+      'https://example.com/?a=1&b=2'
+    )
+  })
+  it('ハッシュのみのURLでも壊れない', () => {
+    expect(buildUrlWithoutReset('https://example.com/#x')).toBe('https://example.com/#x')
+  })
+})
+
 describe('applyResetUrl', () => {
+  it('clear が例外を投げても例外を伝播しない', () => {
+    const result = applyResetUrl({
+      location: { search: '?reset=true', href: 'https://example.com/?reset=true' },
+      history: { replaceState: vi.fn() },
+      clear: () => {
+        throw new Error('x')
+      },
+    })
+    expect(result).toBe(true)
+  })
+
   it('reset=true なら初期化して URL を置き換える', () => {
     const clear = vi.fn()
     const replaceState = vi.fn()

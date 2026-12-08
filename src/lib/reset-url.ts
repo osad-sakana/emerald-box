@@ -8,7 +8,12 @@ export const parseResetParam = (search: string): boolean =>
 /** 他のクエリとハッシュを保ったまま、reset パラメータを外した URL を返す。 */
 export const buildUrlWithoutReset = (href: string): string => {
   const url = new URL(href)
-  url.searchParams.delete(RESET_PARAM)
+  // searchParams.delete だと残りのクエリが再エンコードされる（%20 → + など）ため、生の文字列から reset の組だけ除く。
+  const kept = url.search
+    .replace(/^\?/, '')
+    .split('&')
+    .filter((pair) => pair !== '' && decodeURIComponent(pair.split('=')[0].replace(/\+/g, ' ')) !== RESET_PARAM)
+  url.search = kept.join('&')
   return url.toString()
 }
 
@@ -20,11 +25,16 @@ export interface ResetUrlDeps {
 
 /**
  * reset=true なら保存データを初期化し、履歴を増やさず reset なしの URL に置き換える。
- * 保存データの読み込みより前に呼ぶこと。初期化を行った場合は true を返す。
+ * 保存データを読む全スクリプトより前に呼ぶこと（呼び出しは冪等）。初期化を行った場合は true を返す。
  */
 export const applyResetUrl = ({ location, history, clear }: ResetUrlDeps): boolean => {
   if (!parseResetParam(location.search)) return false
-  clear()
-  history.replaceState(null, '', buildUrlWithoutReset(location.href))
+  // 失敗してもエディタの起動を妨げない。
+  try {
+    clear()
+    history.replaceState(null, '', buildUrlWithoutReset(location.href))
+  } catch (error) {
+    console.error('リセットURLの処理に失敗しました:', error)
+  }
   return true
 }

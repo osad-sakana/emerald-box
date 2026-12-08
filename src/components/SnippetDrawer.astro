@@ -124,9 +124,13 @@ const groups = LANGS.map((lang) => {
 </aside>
 
 <script>
-  import { loadSnippetDrawerOpen, saveSnippetDrawerOpen } from '../lib/storage'
+  import { clearCode, loadSnippetDrawerOpen, saveSnippetDrawerOpen } from '../lib/storage'
+  import { applyResetUrl } from '../lib/reset-url'
   import { resolveInitialDrawerOpen } from '../lib/snippet-drawer-initial'
   import { AI_WORKSHOP_STATE_EVENT } from '../lib/ai-workshop'
+
+  // ?reset=true: index.astro より先に実行されるため、ここでも保存値を読む前に初期化する（2回目以降は URL が置換済みで何もしない）。
+  applyResetUrl({ location, history, clear: clearCode })
 
   const drawer = document.getElementById('snippet-drawer')!
   const toggleBtn = document.getElementById('btn-snippets')!
