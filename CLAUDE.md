@@ -35,6 +35,7 @@ pnpm preview      # ビルド結果のプレビュー
   - `runWithJs()`: JS を含めて実行（「JS実行」ボタン）。
   - `forceStop()`: iframe を `remove()` → 再生成して暴走スクリプトを停止。
   - `setOptions()`: reset CSS / Tailwind CDN（`PreviewOptions`）の有効・無効を更新。反映には `renderMarkup()` 等の再呼び出しが必要（ハンバーガーメニューのチェックボックスから配線）。
+- **単一HTML書き出し**: メニューの `#btn-export-html` → `src/lib/export-html.ts`。`preview.ts` の `buildDocument`（export 済み）をJS込みで再利用し、`</script` `</style` `<!--` 等をエスケープして Blob でダウンロードする。ファイル名は `<title>` 由来（禁止文字・予約名を除去）。書き出したファイルは通常のページとして動くため、プレビューのサンドボックスは効かない。
 - `src/lib/storage.ts`: 読み込み/保存とデバウンス。壊れたデータは必ずデフォルトへフォールバックする。
 - `src/components/Credits.astro` + `src/lib/licenses.ts`: ライセンス表示モーダル。
 

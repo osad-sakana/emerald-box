@@ -343,6 +343,7 @@ import JsIcon from '../components/icons/JsIcon.astro'
   import { attachAiWorkshop } from '../lib/ai-workshop-ui'
   import { CURSOR_WIDTH, defineEditorTheme } from '../lib/editor-theme'
   import { applyResetUrl } from '../lib/reset-url'
+  import { downloadAsHtml } from '../lib/export-html'
 
   // Monaco を CDN から読み込む。
   loader.config({
@@ -989,6 +990,16 @@ import JsIcon from '../components/icons/JsIcon.astro'
         if (failed > 0) alert('一部のエディタを整形できませんでした。')
       } finally {
         btnFormat.disabled = false
+      }
+    })
+
+    // 単一HTMLで保存: JS込みの完成形を1ファイルとしてダウンロードする。
+    document.getElementById('btn-export-html')!.addEventListener('click', () => {
+      try {
+        downloadAsHtml(getState(), previewOptions)
+      } catch (error) {
+        console.error('HTMLの書き出しに失敗しました:', error)
+        alert('HTMLを書き出せませんでした。')
       }
     })
 
