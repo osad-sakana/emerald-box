@@ -13,9 +13,9 @@ export const CONSOLE_CAPTURE_SCRIPT = `<script>
   var MAX_MESSAGES = 1000
   var sent = 0
   function safeJson(v) {
-    var seen = [], budget = 5000
+    var stack = [], budget = 5000
     return JSON.stringify(v, function (k, x) {
-      if (--budget < 0) throw new Error('too large')
+      if (--budget < 0) return '[省略]'
       if (typeof x === 'bigint') return x + 'n'
       if (typeof x === 'function') return '[関数]'
       if (typeof x === 'number' && x !== x) return 'NaN'
@@ -23,8 +23,10 @@ export const CONSOLE_CAPTURE_SCRIPT = `<script>
       if (x instanceof Set) return { Set: Array.from(x.values()) }
       if (typeof Node !== 'undefined' && x instanceof Node) return x.outerHTML || String(x)
       if (typeof x === 'object' && x !== null) {
-        if (seen.indexOf(x) !== -1) return '[循環参照]'
-        seen.push(x)
+        // 祖先だけを辿って本当の循環のみ検出する（同じオブジェクトの再出現は循環ではない）
+        while (stack.length && stack[stack.length - 1] !== this) stack.pop()
+        if (stack.indexOf(x) !== -1) return '[循環参照]'
+        stack.push(x)
       }
       return x
     })

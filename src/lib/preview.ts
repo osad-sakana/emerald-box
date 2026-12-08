@@ -80,7 +80,7 @@ export class PreviewController {
     return this.currentRunId
   }
 
-  // 「JS実行」の直前に呼ばれるコールバックを登録する（コンソール表示の自動クリア用）。
+  // 新しいドキュメントを作る直前に呼ばれるコールバックを登録する（コンソール表示の自動クリア用）。
   setOnReset(callback: (() => void) | null): void {
     this.onReset = callback
   }
@@ -103,6 +103,7 @@ export class PreviewController {
 
   // 描画ごとに新しい実行IDを発行し、計測コードへ埋め込んだドキュメントを作る。
   private build(state: CodeState, includeJs: boolean): string {
+    this.onReset?.()
     this.runCounter += 1
     this.currentRunId = `${Date.now().toString(36)}-${this.runCounter}-${Math.random().toString(36).slice(2)}`
     // 計測コードは head 先頭にあるため最初の1箇所だけ置換する（関数指定で $ の特殊解釈を避ける）
@@ -119,7 +120,6 @@ export class PreviewController {
 
   // JSを含めて実行する。「▶ JS実行」ボタン用。
   runWithJs(state: CodeState): void {
-    this.onReset?.()
     this.frame.srcdoc = this.build(state, true)
   }
 

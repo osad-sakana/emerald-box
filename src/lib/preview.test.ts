@@ -187,14 +187,13 @@ describe('PreviewController', () => {
       expect(doc.indexOf('emerald-box:console')).toBeLessThan(doc.indexOf('__markerJs'))
     })
 
-    it('JS実行のときだけ onReset が呼ばれる（ライブプレビューや強制終了では消さない）', () => {
+    it('描画のたびに onReset が呼ばれる（古いドキュメントの出力を残さない）', () => {
       let n = 0
       controller.setOnReset(() => n++)
       controller.renderMarkup(state)
-      controller.forceStop(state)
-      expect(n).toBe(0)
       controller.runWithJs(state)
-      expect(n).toBe(1)
+      controller.forceStop(state)
+      expect(n).toBe(3)
     })
 
     it('描画のたびに実行IDが変わり、srcdoc に埋め込まれる', () => {
