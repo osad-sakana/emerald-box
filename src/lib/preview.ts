@@ -27,7 +27,7 @@ window.addEventListener('error', function (e) {
 
 // プレビュー用のHTMLドキュメントを組み立てる。
 // includeJs=false のときは <script> を埋め込まない（HTML/CSSのみ反映）。
-function buildDocument(state: CodeState, includeJs: boolean, options: PreviewOptions): string {
+export function buildDocument(state: CodeState, includeJs: boolean, options: PreviewOptions): string {
   const js = includeJs ? `<script>\n${state.javascript}\n<\/script>` : ''
   const guard = includeJs ? '' : LIVE_PREVIEW_GUARD
   const tailwindScript = options.tailwind ? `<script src="${TAILWIND_CDN}"><\/script>` : ''
