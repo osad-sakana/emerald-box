@@ -37,6 +37,7 @@ pnpm preview      # ビルド結果のプレビュー
   - `forceStop()`: iframe を `remove()` → 再生成して暴走スクリプトを停止。
   - `setOptions()`: reset CSS / Tailwind CDN（`PreviewOptions`）の有効・無効を更新。反映には `renderMarkup()` 等の再呼び出しが必要（ハンバーガーメニューのチェックボックスから配線）。
 - **単一HTML書き出し**: メニューの `#btn-export-html` → `src/lib/export-html.ts`。`preview.ts` の `buildDocument`（export 済み）をJS込みで再利用し、`</script` `</style` `<!--` 等をエスケープして Blob でダウンロードする。ファイル名は `<title>` 由来（禁止文字・予約名を除去）。書き出したファイルは通常のページとして動くため、プレビューのサンドボックスは効かない。
+- **HTML チェック**: `src/lib/html-lint.ts`（純関数 `lintHtml`）が閉じ忘れ・対応しない閉じタグ・未知のタグ・重複 id・属性の引用符漏れ等を文字オフセットで返し、`html-lint-ui.ts` が 300ms デバウンスで HTML モデルに Monaco マーカー（波線、owner `emerald-box-html-lint`）として表示する。`p`/`li` など終了タグ省略可の要素は警告しない。CSS/JS の警告は Monaco 標準の検査に任せ、独自実装はしない。
 - `src/lib/storage.ts`: 読み込み/保存とデバウンス。壊れたデータは必ずデフォルトへフォールバックする。
 - `src/components/Credits.astro` + `src/lib/licenses.ts`: ライセンス表示モーダル。
 
@@ -44,7 +45,7 @@ pnpm preview      # ビルド結果のプレビュー
 
 - `src/pages/index.astro`: UI 本体とクライアントスクリプト。
 - `src/components/`: `Header` / `SnippetDrawer`（パーツ集）/ `WrapModal`（タグ包み）/ `Credits`（ライセンス）/ `icons/`。
-- `src/lib/`: ロジックは純関数中心で、各 `*.ts` に `*.test.ts` を併置。主なもの: `storage` `preview` `instructor-mode` `diff` `ai-workshop(-ui)` `paste-replace` `reset-url` `snippets` `snippet-*` `wrap-tag` `auto-close-tag` `html-auto-close` `format-editors` `editor-theme` `clipboard` `licenses`。
+- `src/lib/`: ロジックは純関数中心で、各 `*.ts` に `*.test.ts` を併置。主なもの: `storage` `preview` `instructor-mode` `diff` `ai-workshop(-ui)` `paste-replace` `reset-url` `snippets` `snippet-*` `wrap-tag` `auto-close-tag` `html-auto-close` `html-lint(-ui)` `format-editors` `editor-theme` `clipboard` `licenses`。
 - `pnpm-workspace.yaml` の `overrides` は脆弱性対応で依存を引き上げるためのもの。`package.json` の宣言と lockfile の実バージョンを一致させておく。
 
 ## 規約・注意点
