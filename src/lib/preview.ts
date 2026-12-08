@@ -28,7 +28,13 @@ window.addEventListener('error', function (e) {
 
 // プレビュー用のHTMLドキュメントを組み立てる。
 // includeJs=false のときは <script> を埋め込まない（HTML/CSSのみ反映）。
-export function buildDocument(state: CodeState, includeJs: boolean, options: PreviewOptions): string {
+export function buildDocument(
+  state: CodeState,
+  includeJs: boolean,
+  options: PreviewOptions,
+  // false のとき、プレビュー専用のコンソール取得スクリプトを埋め込まない（単一HTML書き出し用）。
+  captureConsole = true
+): string {
   const js = includeJs ? `<script>\n${state.javascript}\n<\/script>` : ''
   const guard = includeJs ? '' : LIVE_PREVIEW_GUARD
   const tailwindScript = options.tailwind ? `<script src="${TAILWIND_CDN}"><\/script>` : ''
@@ -43,7 +49,7 @@ export function buildDocument(state: CodeState, includeJs: boolean, options: Pre
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  ${CONSOLE_CAPTURE_SCRIPT}
+  ${captureConsole ? CONSOLE_CAPTURE_SCRIPT : ''}
   ${tailwindScript}
   ${resetStyle}
   ${guard}

@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildExportHtml, deriveFileName, downloadAsHtml } from './export-html'
+import { CONSOLE_CAPTURE_SCRIPT, CONSOLE_RUN_ID_PLACEHOLDER } from './console-capture-script'
+import { buildDocument } from './preview'
 import type { CodeState } from './storage'
 
 const opts = { resetCss: false, tailwind: false }
@@ -11,6 +13,13 @@ const state: CodeState = {
 }
 
 describe('buildExportHtml', () => {
+  it('プレビュー専用のコンソール取得スクリプトを含めない', () => {
+    const out = buildExportHtml(state, opts)
+    expect(out).not.toContain(CONSOLE_RUN_ID_PLACEHOLDER)
+    expect(out).not.toContain(CONSOLE_CAPTURE_SCRIPT)
+    expect(buildDocument(state, true, opts)).toContain(CONSOLE_CAPTURE_SCRIPT)
+  })
+
   it('HTML・CSS・JSを1つのドキュメントに含め、日本語もそのまま保つ', () => {
     const out = buildExportHtml(state, opts)
     expect(out).toContain('<meta charset="utf-8" />')

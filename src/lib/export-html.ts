@@ -27,7 +27,8 @@ export function buildExportHtml(state: CodeState, options: PreviewOptions): stri
       javascript: escapeScript(state.javascript),
     },
     true,
-    options
+    options,
+    false
   )
 }
 
