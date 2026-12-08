@@ -44,7 +44,7 @@ pnpm preview      # ビルド結果のプレビュー
 - `src/pages/index.astro`: UI 本体とクライアントスクリプト。
 - `src/components/`: `Header` / `SnippetDrawer`（パーツ集）/ `WrapModal`（タグ包み）/ `Credits`（ライセンス）/ `icons/`。
 - `src/lib/`: ロジックは純関数中心で、各 `*.ts` に `*.test.ts` を併置。主なもの: `storage` `preview` `instructor-mode` `diff` `ai-workshop(-ui)` `paste-replace` `reset-url` `snippets` `snippet-*` `wrap-tag` `auto-close-tag` `html-auto-close` `format-editors` `editor-theme` `clipboard` `licenses`。
-- `pnpm-workspace.yaml` の `overrides` は脆弱性対応で依存を引き上げるためのもの。`package.json` の宣言（Astro 7 / Vitest 4 / happy-dom 21）と lockfile の実バージョンを一致させておく。
+- `pnpm-workspace.yaml` の `overrides` は脆弱性対応で依存を引き上げるためのもの。`package.json` の宣言と lockfile の実バージョンを一致させておく。
 
 ## 規約・注意点
 

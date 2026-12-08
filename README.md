@@ -80,8 +80,8 @@ pnpm preview
 
 | 領域 | 採用技術 |
 | --- | --- |
-| フレームワーク | [Astro](https://astro.build/) 7（SSG モード） |
-| テスト | [Vitest](https://vitest.dev/) 4 + happy-dom |
+| フレームワーク | [Astro](https://astro.build/)（SSG モード） |
+| テスト | [Vitest](https://vitest.dev/) + happy-dom |
 | UI スタイリング | [Tailwind CSS 3](https://tailwindcss.com/)（`@astrojs/tailwind`） |
 | コードエディタ | [Monaco Editor](https://microsoft.github.io/monaco-editor/)（`@monaco-editor/loader` で CDN 読み込み） |
 | 状態管理 | Web Storage API（`localStorage`） |
