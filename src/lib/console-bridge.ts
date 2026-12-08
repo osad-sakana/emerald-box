@@ -26,10 +26,11 @@ export function truncateText(text: string, max: number = MAX_CONSOLE_TEXT_LENGTH
 
 // postMessage の data を検証し、正しい形式のときだけ ConsoleEntry を返す。
 // iframe 内のコードは任意の値を送れるため、形式・型・長さをここで必ず確認する。
-export function parseConsoleMessage(data: unknown): ConsoleEntry | null {
+export function parseConsoleMessage(data: unknown, expectedRunId: string): ConsoleEntry | null {
   if (typeof data !== 'object' || data === null) return null
   const d = data as Record<string, unknown>
   if (d.source !== CONSOLE_MESSAGE_SOURCE) return null
+  if (d.runId !== expectedRunId) return null
   if (!isLevel(d.level) || typeof d.text !== 'string') return null
   return { level: d.level, text: truncateText(d.text) }
 }

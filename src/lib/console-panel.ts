@@ -3,7 +3,6 @@
 import {
   appendEntry,
   levelLabel,
-  MAX_CONSOLE_ENTRIES,
   type ConsoleEntry,
   type ConsoleLevel,
 } from './console-bridge'
@@ -26,6 +25,7 @@ const LEVEL_CLASS: Record<ConsoleLevel, string> = {
 export class ConsolePanel {
   private entries: ConsoleEntry[] = []
   private open = false
+  private dropped = false
 
   constructor(private readonly els: ConsolePanelElements) {
     els.toggle.addEventListener('click', () => this.setOpen(!this.open))
@@ -37,6 +37,7 @@ export class ConsolePanel {
   add(entry: ConsoleEntry): void {
     const next = appendEntry(this.entries, entry)
     const dropped = this.entries.length + 1 > next.length
+    if (dropped) this.dropped = true
     this.entries = next
     this.els.body.appendChild(this.createRow(entry))
     if (dropped) this.els.body.firstElementChild?.remove()
@@ -46,6 +47,7 @@ export class ConsolePanel {
 
   clear(): void {
     this.entries = []
+    this.dropped = false
     this.els.body.replaceChildren()
     this.updateCount()
   }
@@ -72,7 +74,7 @@ export class ConsolePanel {
   private updateCount(): void {
     const errors = this.entries.filter((e) => e.level === 'error').length
     const total = this.entries.length
-    const suffix = total >= MAX_CONSOLE_ENTRIES ? '+' : ''
+    const suffix = this.dropped ? '+' : ''
     this.els.count.textContent = errors > 0 ? `${total}${suffix}（エラー ${errors}）` : `${total}${suffix}`
     this.els.count.classList.toggle('text-red-400', errors > 0)
     this.els.count.classList.toggle('text-slate-500', errors === 0)

@@ -1,5 +1,5 @@
 // iframe を用いたライブプレビューと、JS強制終了（破棄・再生成）の制御。
-import { CONSOLE_CAPTURE_SCRIPT } from './console-capture-script'
+import { CONSOLE_CAPTURE_SCRIPT, CONSOLE_RUN_ID_PLACEHOLDER } from './console-capture-script'
 import { DEFAULT_PREVIEW_OPTIONS, type CodeState, type PreviewOptions } from './storage'
 
 // バージョンを固定する（固定しないと最新版に自動で切り替わり、挙動変化や配信元改ざんの影響を受ける）
@@ -61,6 +61,8 @@ export class PreviewController {
   private frame: HTMLIFrameElement
   private options: PreviewOptions
   private onReset: (() => void) | null = null
+  private currentRunId = ''
+  private runCounter = 0
 
   constructor(host: HTMLElement, options: PreviewOptions = DEFAULT_PREVIEW_OPTIONS) {
     this.host = host
@@ -73,7 +75,12 @@ export class PreviewController {
     return this.frame.contentWindow
   }
 
-  // 再描画の直前に呼ばれるコールバックを登録する（コンソール表示の自動クリア用）。
+  // 現在の描画の実行ID。古いドキュメントから遅れて届いたメッセージを弾くために使う。
+  get runId(): string {
+    return this.currentRunId
+  }
+
+  // 「JS実行」の直前に呼ばれるコールバックを登録する（コンソール表示の自動クリア用）。
   setOnReset(callback: (() => void) | null): void {
     this.onReset = callback
   }
@@ -94,16 +101,26 @@ export class PreviewController {
     return frame
   }
 
+  // 描画ごとに新しい実行IDを発行し、計測コードへ埋め込んだドキュメントを作る。
+  private build(state: CodeState, includeJs: boolean): string {
+    this.runCounter += 1
+    this.currentRunId = `${Date.now().toString(36)}-${this.runCounter}-${Math.random().toString(36).slice(2)}`
+    // 計測コードは head 先頭にあるため最初の1箇所だけ置換する（関数指定で $ の特殊解釈を避ける）
+    return buildDocument(state, includeJs, this.options).replace(
+      CONSOLE_RUN_ID_PLACEHOLDER,
+      () => this.currentRunId,
+    )
+  }
+
   // HTML/CSS のみ反映（JSは実行しない）。ライブプレビュー用。
   renderMarkup(state: CodeState): void {
-    this.onReset?.()
-    this.frame.srcdoc = buildDocument(state, false, this.options)
+    this.frame.srcdoc = this.build(state, false)
   }
 
   // JSを含めて実行する。「▶ JS実行」ボタン用。
   runWithJs(state: CodeState): void {
     this.onReset?.()
-    this.frame.srcdoc = buildDocument(state, true, this.options)
+    this.frame.srcdoc = this.build(state, true)
   }
 
   // 暴走スクリプトを止める。iframeをDOMから完全に削除し、再生成する。

@@ -414,7 +414,7 @@ import JsIcon from '../components/icons/JsIcon.astro'
     preview.setOnReset(() => consolePanel.clear())
     window.addEventListener('message', (event) => {
       if (!isFromFrame(event.source, preview.contentWindow)) return
-      const entry = parseConsoleMessage(event.data)
+      const entry = parseConsoleMessage(event.data, preview.runId)
       if (entry) consolePanel.add(entry)
     })
 

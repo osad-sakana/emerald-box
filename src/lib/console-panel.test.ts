@@ -47,10 +47,15 @@ describe('ConsolePanel', () => {
     expect(els.body.textContent).toContain('[エラー]')
   })
 
+  it('ちょうど上限件数では + を付けない', () => {
+    for (let i = 0; i < MAX_CONSOLE_ENTRIES; i++) panel.add({ level: 'log', text: 'x' })
+    expect(els.count.textContent).toBe(`${MAX_CONSOLE_ENTRIES}`)
+  })
+
   it('上限を超えたら古い行を消す', () => {
     for (let i = 0; i < MAX_CONSOLE_ENTRIES + 5; i++) panel.add({ level: 'log', text: `m${i}` })
     expect(els.body.children).toHaveLength(MAX_CONSOLE_ENTRIES)
-    expect(els.body.textContent).not.toContain('m0m1')
+    expect(els.count.textContent).toBe(`${MAX_CONSOLE_ENTRIES}+`)
     expect(els.body.firstElementChild!.textContent).toBe('m5')
   })
 

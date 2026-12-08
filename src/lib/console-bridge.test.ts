@@ -11,6 +11,7 @@ import {
 
 const msg = (over: Record<string, unknown> = {}) => ({
   source: CONSOLE_MESSAGE_SOURCE,
+  runId: 'r1',
   level: 'log',
   text: 'hello',
   ...over,
@@ -18,30 +19,35 @@ const msg = (over: Record<string, unknown> = {}) => ({
 
 describe('parseConsoleMessage', () => {
   it('正しい形式なら ConsoleEntry を返す', () => {
-    expect(parseConsoleMessage(msg())).toEqual({ level: 'log', text: 'hello' })
-    expect(parseConsoleMessage(msg({ level: 'error' }))?.level).toBe('error')
+    expect(parseConsoleMessage(msg(), 'r1')).toEqual({ level: 'log', text: 'hello' })
+    expect(parseConsoleMessage(msg({ level: 'error' }), 'r1')?.level).toBe('error')
   })
 
   it.each([null, undefined, 'str', 1, [], {}])('オブジェクト以外や空は null: %j', (v) => {
-    expect(parseConsoleMessage(v)).toBeNull()
+    expect(parseConsoleMessage(v, 'r1')).toBeNull()
   })
 
   it('source が違えば null', () => {
-    expect(parseConsoleMessage(msg({ source: 'other' }))).toBeNull()
+    expect(parseConsoleMessage(msg({ source: 'other' }), 'r1')).toBeNull()
+  })
+
+  it('runId が現在の描画と違えば null（古いドキュメントのメッセージ）', () => {
+    expect(parseConsoleMessage(msg({ runId: 'old' }), 'r1')).toBeNull()
+    expect(parseConsoleMessage(msg({ runId: undefined }), 'r1')).toBeNull()
   })
 
   it('level が不正なら null', () => {
-    expect(parseConsoleMessage(msg({ level: 'fatal' }))).toBeNull()
-    expect(parseConsoleMessage(msg({ level: 1 }))).toBeNull()
+    expect(parseConsoleMessage(msg({ level: 'fatal' }), 'r1')).toBeNull()
+    expect(parseConsoleMessage(msg({ level: 1 }), 'r1')).toBeNull()
   })
 
   it('text が文字列でなければ null', () => {
-    expect(parseConsoleMessage(msg({ text: 1 }))).toBeNull()
-    expect(parseConsoleMessage(msg({ text: { a: 1 } }))).toBeNull()
+    expect(parseConsoleMessage(msg({ text: 1 }), 'r1')).toBeNull()
+    expect(parseConsoleMessage(msg({ text: { a: 1 } }), 'r1')).toBeNull()
   })
 
   it('長すぎる text は切り詰める', () => {
-    const e = parseConsoleMessage(msg({ text: 'a'.repeat(MAX_CONSOLE_TEXT_LENGTH + 500) }))
+    const e = parseConsoleMessage(msg({ text: 'a'.repeat(MAX_CONSOLE_TEXT_LENGTH + 500) }), 'r1')
     expect(e!.text.startsWith('a'.repeat(MAX_CONSOLE_TEXT_LENGTH))).toBe(true)
     expect(e!.text.length).toBeLessThan(MAX_CONSOLE_TEXT_LENGTH + 20)
   })
