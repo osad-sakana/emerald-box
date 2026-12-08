@@ -949,7 +949,12 @@ import JsIcon from '../components/icons/JsIcon.astro'
 
     // 単一HTMLで保存: JS込みの完成形を1ファイルとしてダウンロードする。
     document.getElementById('btn-export-html')!.addEventListener('click', () => {
-      downloadAsHtml(getState(), previewOptions)
+      try {
+        downloadAsHtml(getState(), previewOptions)
+      } catch (error) {
+        console.error('HTMLの書き出しに失敗しました:', error)
+        alert('HTMLを書き出せませんでした。')
+      }
     })
 
     // 環境初期化: localStorage をクリアしてリロード。

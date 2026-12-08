@@ -25,10 +25,17 @@ describe('buildExportHtml', () => {
     expect(out.trimEnd().endsWith('</html>')).toBe(true)
   })
 
-  it('JS内の <!-- と <script で二重エスケープ状態にならない', () => {
+  it('JS内の <!-- と <script の組み合わせで二重エスケープ状態にならない', () => {
     const out = buildExportHtml({ ...state, javascript: "const s = '<!-- <script>'" }, opts)
-    expect(out).toContain("'<\\!-- <\\script>'")
+    expect(out).toContain("'<\\!-- <script>'")
     expect(out.trimEnd().endsWith('</html>')).toBe(true)
+  })
+
+  it('通常のJS（i<scripts.length や正規表現）は変更しない', () => {
+    const js = 'for (let i = 0; i<scripts.length; i++) {}\nconst re = /<script>/i'
+    const out = buildExportHtml({ ...state, javascript: js }, opts)
+    expect(out).toContain(js)
+    expect(() => new Function(js)).not.toThrow()
   })
 
   it('JS内の </script> が埋め込み先を閉じない', () => {
@@ -67,7 +74,11 @@ describe('deriveFileName', () => {
   })
   it('書式制御文字を除き、切り詰め後のドットも除く', () => {
     expect(deriveFileName('<title>a\u202Eb</title>')).toBe('ab.html')
-    expect(deriveFileName(`<title>${'a'.repeat(79)}.x</title>`)).toBe(`${'a'.repeat(79)}.html`)
+    expect(deriveFileName(`<title>${'a'.repeat(59)}.x</title>`)).toBe(`${'a'.repeat(59)}.html`)
+  })
+  it('数値文字参照を戻し、<titles> や script 内文字列は無視する', () => {
+    expect(deriveFileName('<title>&#12354;&#x3044;</title>')).toBe('あい.html')
+    expect(deriveFileName('<titles>x</titles>')).toBe('emerald-box.html')
   })
   it('空・記号のみ・予約名は既定名にする', () => {
     expect(deriveFileName('<title>   </title>')).toBe('emerald-box.html')
@@ -77,7 +88,7 @@ describe('deriveFileName', () => {
   })
   it('長すぎる名前は切り詰める', () => {
     const name = deriveFileName(`<title>${'あ'.repeat(300)}</title>`)
-    expect(Array.from(name).length).toBe(80 + '.html'.length)
+    expect(Array.from(name).length).toBe(60 + '.html'.length)
   })
 })
 
