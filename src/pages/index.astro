@@ -312,6 +312,7 @@ import JsIcon from '../components/icons/JsIcon.astro'
   import { attachDrawerEscape } from '../lib/snippet-drawer-keybinding'
   import { attachAiWorkshop } from '../lib/ai-workshop-ui'
   import { CURSOR_WIDTH, defineEditorTheme } from '../lib/editor-theme'
+  import { applyResetUrl } from '../lib/reset-url'
 
   // Monaco を CDN から読み込む。
   loader.config({
@@ -324,6 +325,9 @@ import JsIcon from '../components/icons/JsIcon.astro'
   const isEditorLang = (k: PaneKey): k is EditorLang => k !== 'preview'
 
   async function init() {
+    // ?reset=true: 保存データの読み込みより前に初期化し、reset なしの URL に置き換える。
+    applyResetUrl({ location, history, clear: clearCode })
+
     const monaco = await loader.init()
 
     const themeName = defineEditorTheme(monaco)
