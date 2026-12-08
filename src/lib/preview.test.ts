@@ -177,4 +177,42 @@ describe('PreviewController', () => {
       expect(frame.srcdoc).not.toContain(state.javascript)
     })
   })
+
+  describe('コンソール連携', () => {
+    it('srcdoc の head に計測コードが注入され、ユーザーJSより前に置かれる', () => {
+      controller.runWithJs(state)
+      const frame = host.querySelector('iframe') as HTMLIFrameElement
+      const doc = frame.srcdoc
+      expect(doc).toContain('emerald-box:console')
+      expect(doc.indexOf('emerald-box:console')).toBeLessThan(doc.indexOf('__markerJs'))
+    })
+
+    it('描画のたびに onReset が呼ばれる（古いドキュメントの出力を残さない）', () => {
+      let n = 0
+      controller.setOnReset(() => n++)
+      controller.renderMarkup(state)
+      controller.runWithJs(state)
+      controller.forceStop(state)
+      expect(n).toBe(3)
+    })
+
+    it('描画のたびに実行IDが変わり、srcdoc に埋め込まれる', () => {
+      const frame = host.querySelector('iframe') as HTMLIFrameElement
+      controller.runWithJs(state)
+      const first = controller.runId
+      expect(first).not.toBe('')
+      expect(frame.srcdoc).toContain(`runId: '${first}'`)
+      expect(frame.srcdoc).not.toContain('__EB_RUN_ID__')
+      controller.renderMarkup(state)
+      expect(controller.runId).not.toBe(first)
+    })
+
+    it('forceStop 後も現在の iframe の contentWindow を返す', () => {
+      const before = controller.contentWindow
+      controller.forceStop(state)
+      const frame = host.querySelector('iframe') as HTMLIFrameElement
+      expect(controller.contentWindow).toBe(frame.contentWindow)
+      expect(before).not.toBe(controller.contentWindow)
+    })
+  })
 })
