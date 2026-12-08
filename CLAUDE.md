@@ -5,7 +5,7 @@
 ## プロジェクト概要
 
 **Emerald Box** は、ブラウザだけで完結する HTML/CSS/JS サンドボックス（AI ワークショップ向け）。
-完全クライアントサイドの Astro（SSG）アプリで、Monaco Editor・`localStorage` 自動保存・iframe による JS 実行/強制終了を備える。詳細な要件は `plan.md` を参照。
+完全クライアントサイドの Astro（SSG）アプリで、Monaco Editor・`localStorage` 自動保存・iframe による JS 実行/強制終了を備える。現状の構成は `README.md` を参照（`plan.md` は初期計画のため実装と差異がある）。
 
 ## コマンド
 
@@ -14,11 +14,12 @@
 ```bash
 pnpm install      # 依存インストール
 pnpm dev          # 開発サーバー（http://localhost:4321）
+pnpm test         # 単体テスト（Vitest）
 pnpm build        # 本番ビルド（dist/ へ静的出力）
 pnpm preview      # ビルド結果のプレビュー
 ```
 
-- コード変更後は **コミット前に `pnpm build` を通す**（Astro が型チェックも行う）。
+- コード変更後は **コミット前に `pnpm test` と `pnpm build` を通す**（Astro が型チェックも行う）。
 - 挙動確認は `pnpm dev` を起動し `curl` で配信内容を検証するのが手早い。
 
 ## アーキテクチャ
@@ -37,6 +38,13 @@ pnpm preview      # ビルド結果のプレビュー
   - `setOptions()`: reset CSS / Tailwind CDN（`PreviewOptions`）の有効・無効を更新。反映には `renderMarkup()` 等の再呼び出しが必要（ハンバーガーメニューのチェックボックスから配線）。
 - `src/lib/storage.ts`: 読み込み/保存とデバウンス。壊れたデータは必ずデフォルトへフォールバックする。
 - `src/components/Credits.astro` + `src/lib/licenses.ts`: ライセンス表示モーダル。
+
+## ファイル構成
+
+- `src/pages/index.astro`: UI 本体とクライアントスクリプト。
+- `src/components/`: `Header` / `SnippetDrawer`（パーツ集）/ `WrapModal`（タグ包み）/ `Credits`（ライセンス）/ `icons/`。
+- `src/lib/`: ロジックは純関数中心で、各 `*.ts` に `*.test.ts` を併置。主なもの: `storage` `preview` `instructor-mode` `diff` `ai-workshop(-ui)` `paste-replace` `reset-url` `snippets` `snippet-*` `wrap-tag` `auto-close-tag` `html-auto-close` `format-editors` `editor-theme` `clipboard` `licenses`。
+- `pnpm-workspace.yaml` の `overrides` は脆弱性対応で依存を引き上げるためのもの。`package.json` の宣言（Astro 7 / Vitest 4 / happy-dom 21）と lockfile の実バージョンを一致させておく。
 
 ## 規約・注意点
 

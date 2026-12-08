@@ -62,6 +62,9 @@ pnpm install
 # 開発サーバー起動（http://localhost:4321）
 pnpm dev
 
+# 単体テスト
+pnpm test
+
 # 本番ビルド（静的ファイルを dist/ に出力）
 pnpm build
 
@@ -77,7 +80,8 @@ pnpm preview
 
 | 領域 | 採用技術 |
 | --- | --- |
-| フレームワーク | [Astro](https://astro.build/)（SSG モード） |
+| フレームワーク | [Astro](https://astro.build/) 7（SSG モード） |
+| テスト | [Vitest](https://vitest.dev/) 4 + happy-dom |
 | UI スタイリング | [Tailwind CSS 3](https://tailwindcss.com/)（`@astrojs/tailwind`） |
 | コードエディタ | [Monaco Editor](https://microsoft.github.io/monaco-editor/)（`@monaco-editor/loader` で CDN 読み込み） |
 | 状態管理 | Web Storage API（`localStorage`） |
@@ -92,19 +96,38 @@ pnpm preview
 emerald-box/
 ├─ astro.config.mjs          # Astro 設定（SSG / Tailwind 統合）
 ├─ tailwind.config.mjs       # グリーンテーマ・0xProto フォント拡張
+├─ vitest.config.ts          # 単体テスト設定（happy-dom）
+├─ docs/
+│  └─ deploy.md              # S3 + CloudFront デプロイ手順
 ├─ src/
 │  ├─ layouts/
-│  │  └─ Layout.astro        # HTML 土台・@font-face 定義
+│  │  └─ Layout.astro        # HTML 土台・@font-face 定義・AIワークショップ属性の事前付与
 │  ├─ components/
 │  │  ├─ Header.astro        # アプリ名 + 操作ボタン群
-│  │  └─ Credits.astro       # ライセンス表示モーダル
+│  │  ├─ SnippetDrawer.astro # パーツ集（スニペット挿入ドロワー）
+│  │  ├─ WrapModal.astro     # 選択範囲をタグで包むラッピングモーダル
+│  │  ├─ Credits.astro       # ライセンス表示モーダル
+│  │  └─ icons/              # HTML / CSS / JS アイコン
 │  ├─ pages/
 │  │  └─ index.astro         # 4ペイン UI + エディタ統合スクリプト
-│  └─ lib/
+│  └─ lib/                   # ロジック本体（各 *.ts に対応する *.test.ts あり）
 │     ├─ storage.ts          # localStorage 保存/復元・デバウンス
 │     ├─ preview.ts          # iframe 制御（実行・強制終了）
+│     ├─ instructor-mode.ts  # 講師モード（文字拡大・差分ハイライト）
+│     ├─ diff.ts             # 講師モードの差分計算
+│     ├─ ai-workshop.ts      # AIワークショップモード（?ai-workshop=true）の判定
+│     ├─ ai-workshop-ui.ts   # AIワークショップモードの UI 配線
+│     ├─ paste-replace.ts    # 全置換貼り付け（undo 可能）
+│     ├─ reset-url.ts        # リセットURL（?reset=true）
+│     ├─ snippets.ts         # スニペット定義
+│     ├─ snippet-actions.ts / snippet-insert.ts / snippet-drawer-*.ts  # パーツ集の挿入・操作・初期状態・キー操作
+│     ├─ wrap-tag.ts         # タグによるラッピング
+│     ├─ auto-close-tag.ts / html-auto-close.ts  # タグ自動補完
+│     ├─ format-editors.ts   # エディタ整形
+│     ├─ editor-theme.ts     # Monaco テーマ
+│     ├─ clipboard.ts        # クリップボード操作
 │     └─ licenses.ts         # 利用 OSS / フォントのライセンス情報
-└─ plan.md                   # 開発計画書
+└─ plan.md                   # 初期の開発計画書（現状は本 README を参照）
 ```
 
 ---

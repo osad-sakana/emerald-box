@@ -1,3 +1,5 @@
+> **注記**: 本書は初期計画です。現状の構成・機能は [README.md](README.md) を参照してください（当初の想定と異なる点があります）。
+
 # 計画書: 高機能インブラウザ・HTMLプレビューツール開発 (Astro + Monaco Editor + Tailwind CSS)
 
 ## 1. プロジェクト概要
@@ -7,7 +9,7 @@ UIデザインに Tailwind CSS を採用し、自然で洗練された「グリ�
 ---
 
 ## 2. 技術スタック
-- フレームワーク: Astro (v4.x以降 / SSGモード)
+- フレームワーク: Astro (SSGモード。計画時は v4.x 想定、現在は v7)
 - UIデザイン: Tailwind CSS (Astro公式インテグレーション @astrojs/tailwind)
 - コアエディタ: Monaco Editor (loader経由でのCDN読み込み)
 - 状態管理: Web Storage API (LocalStorage)
