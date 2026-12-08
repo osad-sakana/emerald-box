@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildExportHtml, deriveFileName, downloadAsHtml } from './export-html'
 import type { CodeState } from './storage'
 
@@ -22,6 +22,12 @@ describe('buildExportHtml', () => {
   it('JSが空でもドキュメントが壊れない', () => {
     const out = buildExportHtml({ html: '', css: '', javascript: '' }, opts)
     expect(out.startsWith('<!DOCTYPE html>')).toBe(true)
+    expect(out.trimEnd().endsWith('</html>')).toBe(true)
+  })
+
+  it('JS内の <!-- と <script で二重エスケープ状態にならない', () => {
+    const out = buildExportHtml({ ...state, javascript: "const s = '<!-- <script>'" }, opts)
+    expect(out).toContain("'<\\!-- <\\script>'")
     expect(out.trimEnd().endsWith('</html>')).toBe(true)
   })
 
@@ -55,10 +61,19 @@ describe('deriveFileName', () => {
   it('使えない文字・制御文字・先頭末尾のドットを除く', () => {
     expect(deriveFileName('<title>..a/b\\c:d*e?"fgh|i\u0000j..</title>')).toBe('abcdefghij.html')
   })
+  it('コメント・svg 内の title は無視し、実体参照を戻す', () => {
+    expect(deriveFileName('<!-- <title>old</title> --><svg><title>Logo</title></svg>')).toBe('emerald-box.html')
+    expect(deriveFileName('<title>Tom &amp; Jerry</title>')).toBe('Tom & Jerry.html')
+  })
+  it('書式制御文字を除き、切り詰め後のドットも除く', () => {
+    expect(deriveFileName('<title>a\u202Eb</title>')).toBe('ab.html')
+    expect(deriveFileName(`<title>${'a'.repeat(79)}.x</title>`)).toBe(`${'a'.repeat(79)}.html`)
+  })
   it('空・記号のみ・予約名は既定名にする', () => {
     expect(deriveFileName('<title>   </title>')).toBe('emerald-box.html')
     expect(deriveFileName('<title>///</title>')).toBe('emerald-box.html')
     expect(deriveFileName('<title>CON</title>')).toBe('emerald-box.html')
+    expect(deriveFileName('<title>NUL.foo</title>')).toBe('emerald-box.html')
   })
   it('長すぎる名前は切り詰める', () => {
     const name = deriveFileName(`<title>${'あ'.repeat(300)}</title>`)
@@ -67,7 +82,13 @@ describe('deriveFileName', () => {
 })
 
 describe('downloadAsHtml', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.useRealTimers()
+  })
+
   it('Blobを作りファイル名付きのリンクをクリックする', async () => {
+    vi.useFakeTimers()
     const createObjectURL = vi.fn(() => 'blob:test')
     const revokeObjectURL = vi.fn()
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
@@ -81,7 +102,9 @@ describe('downloadAsHtml', () => {
     expect(blob.type).toContain('text/html')
     expect(await blob.text()).toContain('<title>テスト</title>')
     expect(click).toHaveBeenCalledOnce()
+    expect(revokeObjectURL).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1000)
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:test')
     expect(document.querySelector('a[download]')).toBeNull()
-    click.mockRestore()
   })
 })
